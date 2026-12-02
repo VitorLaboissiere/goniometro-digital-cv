@@ -1,0 +1,28 @@
+# Ambientes virtuais
+.venv/
+venv/
+env/
+
+# Caches e temporários
+__pycache__/
+*.py[cod]
+.pytest_cache/
+.ipynb_checkpoints/
+*.tmp
+.DS_Store
+Thumbs.db
+
+# Modelos baixados automaticamente (obtidos pelo link oficial)
+assets/models/*.task
+
+# Segredos
+.env
+*.key
+.streamlit/secrets.toml
+
+# IDEs
+.vscode/
+.idea/
+
+# Fichas dos pacientes (dados de saúde: nunca versionar)
+data/
