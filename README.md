@@ -174,15 +174,31 @@ do arco vem do produto vetorial entre a linha de 0° e o segmento distal.
 
 ## 8. Métricas
 
-**Qualidade:** a equipe mede o ângulo à mão (goniômetro ou transferidor) e anota
-em `data_samples/ground_truth.csv`. O script `scripts/evaluate.py` calcula
+**Como medimos.** Para a qualidade, comparamos o ângulo do app com uma
+referência obtida pela marcação manual dos pontos do quadril, do joelho e do
+tornozelo em 10 quadros de um vídeo de flexão de joelho filmado de lado
+(método em `docs/anotacao_manual.md`; marcação feita com ajuda de IA, com
+incerteza estimada de ±5° a ±8°). O script `scripts/evaluate.py` calcula
 **erro absoluto médio (MAE)**, **RMSE**, **% de medições com erro até 5° e 10°**,
-maior erro e taxa de detecção.
+maior erro e taxa de detecção. Para o desempenho, medimos **FPS de
+processamento** e **tempo médio por etapa**.
 
-**Desempenho:** **FPS de processamento** e **tempo médio por etapa**
-(pré-processamento, inferência, interpretação, desenho).
+| Métrica | Modelo lite | Modelo full |
+|---|---|---|
+| Erro absoluto médio (MAE) | 11,7° | 8,8° |
+| RMSE | 12,3° | 9,7° |
+| Medições com erro até 10° | 20% | 60% |
+| Maior erro | 18,8° | 14,1° |
+| FPS de processamento (CPU de 2 núcleos, sem GPU) | 43,9 | 35,3 |
+| Tempo por quadro | 22,8 ms | 28,3 ms |
 
-Resultados em `docs/results/resumo_metricas.md`.
+- Pessoa detectada em **100%** dos quadros; as **5 flexões** do vídeo de lado
+  foram detectadas como tentativas.
+- No notebook da equipe, o app processou os vídeos de teste a **77 FPS (13 ms por quadro)**.
+- **Pouca luz:** com a imagem escurecida para 8% do brilho, os quadros medidos
+  subiram de 93% (sem CLAHE) para 100% (com CLAHE).
+
+Relatório completo: `docs/relatorio_testes.md`. Saídas do script: `docs/results/`.
 
 ## 9. Tratamento de erros
 
@@ -214,11 +230,26 @@ Resultados em `docs/results/resumo_metricas.md`.
   fisioterapeuta palpa; pode haver diferença sistemática em relação ao goniômetro.
 - Uma pessoa por vez.
 
-_(Completar com os erros observados nos testes, com imagens.)_
+**Observado nos testes** (`docs/relatorio_testes.md`):
+- O app **subestima as flexões grandes** (viés de cerca de −12° no lite e −9° no
+  full): o MediaPipe coloca o ponto do joelho acima do centro da articulação
+  quando o joelho está muito dobrado. No repouso, o erro foi de 2°.
+- **Câmera de frente:** a flexão de joelho vista de frente não é medida
+  corretamente.
+- **Escolha automática do lado:** de frente, o modo automático escolheu a perna
+  de apoio (as duas igualmente visíveis). Fixar o lado na barra lateral resolve.
 
 ## 12. Exemplos de entrada e saída
 
-_(Adicionar capturas em `docs/` depois dos testes.)_
+| Entrada | Saída |
+|---|---|
+| `data_samples/joelho_uwo_01_q037.jpg` (flexão de joelho, de lado) | `docs/results/joelho_uwo_01_q037_resultado.jpg` (goniômetro virtual, 106°) |
+| Repouso e flexão parcial | `docs/results/exemplo_acerto.png` (8° e 79°) |
+| Pontos manuais × MediaPipe | `docs/results/manual_x_mediapipe_q037.png` |
+| Vídeo de frente | `docs/results/limitacao_camera_de_frente.png` |
+| Imagem escura, sem e com CLAHE | `docs/results/pouca_luz_sem_e_com_clahe.png` |
+
+Vídeo de demonstração do app: entregue junto com a apresentação.
 
 ## 13. Fontes e créditos
 
@@ -231,6 +262,7 @@ _(Adicionar capturas em `docs/` depois dos testes.)_
 | Pillow | MIT-CMU | https://python-pillow.org |
 | Altair | BSD 3-Clause | https://altair-viz.github.io |
 | Fonte Inter | SIL OFL 1.1 (`assets/fonts/LICENSE-Inter.txt`) | https://rsms.me/inter |
+| Vídeos de teste (flexão de joelho) | CC BY-NC 4.0 | "Video by Schulich School of Medicine and Dentistry from the Health Education Media Library is used under a CC BY-NC 4.0 License." https://rsc.lib.uwo.ca/s/healthedu |
 | Valores de referência de ADM | Citação | MARQUES, A. P. *Manual de goniometria*. 2. ed. Manole, 2003 |
 
 ## 14. Uso de inteligência artificial
